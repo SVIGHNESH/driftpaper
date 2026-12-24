@@ -1,0 +1,21 @@
+# Dependencies and builds
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/app/src/main/assets/web/
+__pycache__/
+
+# Local only
+film/
+android/local.properties
+.env*
+*.jks
+*.keystore
+.idea/
+.vscode/
+.DS_Store

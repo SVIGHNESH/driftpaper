@@ -1,0 +1,46 @@
+# Pushing a tag such as v0.1.0 builds the Linux downloads into a draft release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    # The oldest image with webkit2gtk 4.1, so the app also starts on older systems.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libwebkit2gtk-4.1-dev
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          npm install --global pnpm@12.21.0
+      - name: Check that the tag matches the app version
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version src-tauri/tauri.conf.json)"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: cargo test --locked
+        working-directory: src-tauri
+      - run: pnpm tauri build --bundles deb
+      - name: Pack the downloads
+        run: |
+          mkdir -p out/app
+          cp src-tauri/target/release/driftpaper LICENSE out/app/
+          cp src-tauri/icons/128x128.png out/app/driftpaper.png
+          cp src-tauri/icons/icon.svg out/app/driftpaper.svg
+          tar -czf out/driftpaper-linux-x86_64.tar.gz -C out/app .
+          cp src-tauri/target/release/bundle/deb/*.deb out/driftpaper-amd64.deb
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/*.tar.gz out/*.deb --draft --verify-tag --title "Driftpaper ${GITHUB_REF_NAME#v}" --generate-notes

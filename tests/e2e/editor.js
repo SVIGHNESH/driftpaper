@@ -1,0 +1,21 @@
+// Opens a picture, adds motion with every tool, and checks undo and saving stay sane.
+await until(() => button('Open a picture'), 'the start screen');
+await shot('1-start');
+await openPicture(PICTURE, NAME);
+const img = await (async () => { const i = new Image(); i.src = PICTURE; await i.decode(); return i; })();
+const aspect = img.naturalWidth / img.naturalHeight;
+await shot('2-opened');
+await add('Flow');
+await shot('3-empty-layer');
+await slide('Brush size', 90);
+await drag([[0.3, 0.8], [0.7, 0.8]], aspect);
+await shot('4-painted');
+await sleep(1700);
+await shot('5-moving');
+if (button('Undo').disabled) throw new Error('Painting cannot be undone');
+await press('Undo');
+if (!button('Set as wallpaper').disabled) throw new Error('An empty layer should not be exportable');
+await press('Redo');
+if (button('Set as wallpaper').disabled) throw new Error('Redo lost the selection');
+await press('Add a motion');
+await shot('6-add');

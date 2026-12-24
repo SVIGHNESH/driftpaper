@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Driftpaper</string>
+    <string name="wallpaper_description">Your picture, with the parts you painted in motion</string>
+    <string name="finish_in_preview">Tap Set wallpaper on the preview to finish</string>
+    <string name="wallpaper_updated">Your wallpaper is updated</string>
+    <string name="no_live_wallpapers">This phone has no live wallpaper support</string>
+    <string name="saved">Project saved</string>
+    <string name="not_saved">The project could not be saved</string>
+</resources>

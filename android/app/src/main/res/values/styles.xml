@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="desk">#191b1a</color>
+    <color name="paper">#dce3d3</color>
+    <style name="Theme.Driftpaper" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/desk</item>
+        <item name="android:colorAccent">@color/paper</item>
+    </style>
+</resources>
