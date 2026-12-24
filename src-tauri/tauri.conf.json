@@ -28,7 +28,7 @@
   "bundle": {
     "active": true,
     "targets": ["deb", "appimage"],
-    "category": "Graphics",
+    "category": "Graphics and Design",
     "shortDescription": "Turn parts of any still picture into a live wallpaper",
     "linux": { "deb": { "depends": ["ffmpeg"] } },
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"]
