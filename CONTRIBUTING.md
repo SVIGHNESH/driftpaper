@@ -103,6 +103,19 @@ To test setting a wallpaper inside another desktop, such as one in a container, 
 1. Set the new version in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and `android/app/build.gradle.kts`, and raise `versionCode` there.
 2. Push a tag such as `v0.1.0`.
    GitHub Actions builds the Linux downloads into a draft release.
-3. Build the Android app, and add the APK to the draft as `driftpaper.apk`.
+3. Build the signed Android app, and add the APK to the draft as `driftpaper.apk`.
    Always sign it with the same key, or phones refuse the update.
+
+   ```sh
+   pnpm build:android-web
+   cd android
+   export ANDROID_HOME=~/Android/Sdk
+   export DRIFTPAPER_SIGNING=~/keystores/driftpaper-release.properties
+   mise exec -- ./gradlew assembleRelease
+   cp app/build/outputs/apk/release/app-release.apk app/build/driftpaper.apk
+   gh release upload v0.1.0 app/build/driftpaper.apk
+   ```
+
+   The properties file sits beside the key and holds `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
+   Keep both out of the repository.
 4. Try the downloads, then publish the draft.

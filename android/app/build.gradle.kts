@@ -1,6 +1,12 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
 }
+
+// DRIFTPAPER_SIGNING names a file outside the repository that describes the release key.
+// Without it, release builds come out unsigned.
+val signing = providers.environmentVariable("DRIFTPAPER_SIGNING").orNull?.let(::file)
 
 android {
     namespace = "io.github.svighnesh.driftpaper"
@@ -14,8 +20,21 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (signing != null) {
+            create("release") {
+                val key = Properties().apply { signing.inputStream().use(::load) }
+                storeFile = signing.resolveSibling(key.getProperty("storeFile"))
+                storePassword = key.getProperty("storePassword")
+                keyAlias = key.getProperty("keyAlias")
+                keyPassword = key.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
